@@ -1,0 +1,39 @@
+'use client';
+import { useDashboardStats } from '../hooks/use-dashboard';
+
+export function DashboardStats() {
+  const { data: stats, isLoading, error } = useDashboardStats();
+
+  const statCards = [
+    { title: 'Total Anime', value: stats?.totalAnime, description: 'All anime entries' },
+    { title: 'Total Episodes', value: stats?.totalEpisodes, description: 'All episodes' },
+    { title: 'Total Users', value: stats?.totalUsers, description: 'Registered users' },
+    { title: 'Published', value: stats?.publishedAnime, description: 'Published anime' },
+  ];
+
+  if (error) {
+    return (
+      <div className="rounded-md border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-400">
+        Failed to load dashboard stats.
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      {statCards.map((stat) => (
+        <div key={stat.title} className="rounded-lg border border-border bg-card p-4">
+          <p className="text-sm font-medium text-muted-foreground">{stat.title}</p>
+          <div className="mt-2 text-2xl font-bold text-card-foreground">
+            {isLoading ? (
+              <div className="h-8 w-16 animate-pulse rounded bg-secondary" />
+            ) : (
+              stat.value ?? '—'
+            )}
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">{stat.description}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
