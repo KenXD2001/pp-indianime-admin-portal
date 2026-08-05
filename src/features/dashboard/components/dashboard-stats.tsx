@@ -6,9 +6,13 @@ export function DashboardStats() {
 
   const statCards = [
     { title: 'Total Anime', value: stats?.totalAnime, description: 'All anime entries' },
-    { title: 'Total Episodes', value: stats?.totalEpisodes, description: 'All episodes' },
-    { title: 'Total Users', value: stats?.totalUsers, description: 'Registered users' },
     { title: 'Published', value: stats?.publishedAnime, description: 'Published anime' },
+    { title: 'Total Episodes', value: stats?.totalEpisodes, description: 'All episodes' },
+    { title: 'Published Eps', value: stats?.totalPublishedEpisodes, description: 'Published episodes' },
+    { title: 'Total Users', value: stats?.totalUsers, description: 'Registered users' },
+    { title: 'Total Seasons', value: stats?.totalSeasons, description: 'All seasons' },
+    { title: 'Genres', value: stats?.totalGenres, description: 'Genre categories' },
+    { title: 'Studios', value: stats?.totalStudios, description: 'Animation studios' },
   ];
 
   if (error) {

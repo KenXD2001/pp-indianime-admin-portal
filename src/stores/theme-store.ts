@@ -6,6 +6,7 @@ interface ThemeStore {
   theme: Theme;
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
+  initTheme: () => void;
 }
 
 function getInitialTheme(): Theme {

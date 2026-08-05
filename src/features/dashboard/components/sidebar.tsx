@@ -14,6 +14,8 @@ import {
   LogOut,
   Menu,
   X,
+  Tags,
+  Building2,
 } from 'lucide-react';
 import { useLogout } from '@/features/auth/hooks/use-auth';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -23,6 +25,8 @@ const navigation = [
   { name: 'Anime', href: '/dashboard/anime', icon: Film },
   { name: 'Seasons', href: '/dashboard/seasons', icon: Clapperboard },
   { name: 'Episodes', href: '/dashboard/episodes', icon: ListVideo },
+  { name: 'Genres', href: '/dashboard/genres', icon: Tags },
+  { name: 'Studios', href: '/dashboard/studios', icon: Building2 },
   { name: 'Users', href: '/dashboard/users', icon: Users },
   { name: 'Settings', href: '/dashboard/settings', icon: Settings },
 ];

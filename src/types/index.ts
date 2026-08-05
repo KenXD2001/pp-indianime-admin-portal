@@ -15,24 +15,6 @@ export interface AuthResponse {
   refreshToken: string;
 }
 
-export interface Anime {
-  id: string;
-  title: string;
-  synopsis: string | null;
-  posterUrl: string | null;
-  bannerUrl: string | null;
-  type: string | null;
-  releaseDate: string | null;
-  status: string | null;
-  isPublished: boolean;
-  createdAt: string;
-  updatedAt: string;
-  studioId: string | null;
-  studio?: Studio;
-  genres?: AnimeGenre[];
-  seasons?: Season[];
-}
-
 export interface Genre {
   id: string;
   name: string;
@@ -40,11 +22,18 @@ export interface Genre {
   _count?: { anime: number };
 }
 
-export interface AnimeGenre {
+export interface Tag {
+  id: string;
+  name: string;
+  slug: string;
+  _count?: { animeTags: number };
+}
+
+export interface AnimeTag {
   id: string;
   animeId: string;
-  genreId: string;
-  genre: Genre;
+  tagId: string;
+  tag: Tag;
 }
 
 export interface Studio {
@@ -55,15 +44,28 @@ export interface Studio {
   _count?: { anime: number };
 }
 
+export interface AnimeGenre {
+  id: string;
+  animeId: string;
+  genreId: string;
+  genre: Genre;
+}
+
 export interface Season {
   id: string;
-  title: string;
+  title: string | null;
   synopsis: string | null;
   order: number;
+  seasonPeriod: string | null;
+  seasonYear: number | null;
+  posterUrl: string | null;
+  trailerUrl: string | null;
   animeId: string;
   createdAt: string;
   updatedAt: string;
   episodes?: Episode[];
+  anime?: Anime;
+  _count?: { episodes: number };
 }
 
 export interface Episode {
@@ -73,12 +75,14 @@ export interface Episode {
   synopsis: string | null;
   duration: number | null;
   thumbnailUrl: string | null;
+  isPublished: boolean;
   processingStatus: 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
   seasonId: string;
   createdAt: string;
   updatedAt: string;
   assets?: EpisodeAsset[];
   subtitles?: Subtitle[];
+  season?: Season;
 }
 
 export interface EpisodeAsset {
@@ -95,6 +99,32 @@ export interface Subtitle {
   label: string;
   fileUrl: string;
   episodeId: string;
+}
+
+export interface Anime {
+  id: string;
+  title: string;
+  synopsis: string | null;
+  posterUrl: string | null;
+  bannerUrl: string | null;
+  type: string | null;
+  format: string | null;
+  releaseDate: string | null;
+  seasonYear: number | null;
+  status: string | null;
+  totalEpisodes: number | null;
+  averageRating: number | null;
+  source: string | null;
+  countryOfOrigin: string | null;
+  isPublished: boolean;
+  createdAt: string;
+  updatedAt: string;
+  studioId: string | null;
+  studio?: Studio;
+  genres?: AnimeGenre[];
+  tags?: AnimeTag[];
+  seasons?: Season[];
+  completionPercentage?: number | null;
 }
 
 export interface PaginationResponse<T> {

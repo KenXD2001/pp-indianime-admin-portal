@@ -5,6 +5,10 @@ export interface DashboardStats {
   totalAnime: number;
   totalEpisodes: number;
   publishedAnime: number;
+  totalGenres: number;
+  totalStudios: number;
+  totalSeasons: number;
+  totalPublishedEpisodes: number;
 }
 
 export const usersService = {
