@@ -17,7 +17,7 @@ export function DashboardStats() {
 
   if (error) {
     return (
-      <div className="rounded-md border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-400">
+      <div className="rounded-md border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive">
         Failed to load dashboard stats.
       </div>
     );

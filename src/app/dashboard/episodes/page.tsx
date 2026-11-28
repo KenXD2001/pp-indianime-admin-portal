@@ -1,11 +1,11 @@
 'use client';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
   Plus, Pencil, Trash2, Loader2, ChevronDown, ToggleLeft, ToggleRight,
-  Upload, FileVideo, Subtitles as SubtitlesIcon, RefreshCw, Check, AlertTriangle,
+  Subtitles as SubtitlesIcon, RefreshCw, Check, AlertTriangle,
   X,
 } from 'lucide-react';
 import { useAnimeList } from '@/features/anime/hooks/use-anime';
@@ -17,10 +17,11 @@ import {
   useDeleteEpisode,
   useToggleEpisodePublish,
 } from '@/features/episodes/hooks/use-episodes';
-import { usePresignedUpload, useDeleteFile, useAddSubtitle, useRemoveSubtitle } from '@/hooks/use-uploads';
+import { usePresignedUpload, useAddSubtitle, useRemoveSubtitle } from '@/hooks/use-uploads';
 import { FileUpload } from '@/components/file-upload';
 import type { Episode } from '@/types';
 import apiClient from '@/services/api';
+import { apiErrorMessage } from '@/lib/api-error';
 
 const episodeSchema = z.object({
   episodeNumber: z.string().min(1, 'Episode number is required'),
@@ -31,10 +32,10 @@ const episodeSchema = z.object({
 type EpisodeFormData = z.infer<typeof episodeSchema>;
 
 const STATUS_STYLES: Record<string, string> = {
-  PENDING: 'bg-yellow-500/10 text-yellow-400',
-  PROCESSING: 'bg-blue-500/10 text-blue-400',
-  COMPLETED: 'bg-green-500/10 text-green-400',
-  FAILED: 'bg-red-500/10 text-red-400',
+  PENDING: 'bg-warning/10 text-warning',
+  PROCESSING: 'bg-brand/10 text-brand-accent',
+  COMPLETED: 'bg-success/10 text-success',
+  FAILED: 'bg-destructive/10 text-destructive',
 };
 
 function formatDuration(seconds: number | null) {
@@ -49,7 +50,6 @@ export default function EpisodesPage() {
   const [selectedSeasonId, setSelectedSeasonId] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingEpisode, setEditingEpisode] = useState<Episode | null>(null);
-  const [uploadingEpisodeId, setUploadingEpisodeId] = useState<string | null>(null);
   const [processingEpisodeId, setProcessingEpisodeId] = useState<string | null>(null);
   const [expandedEpisodeId, setExpandedEpisodeId] = useState<string | null>(null);
 
@@ -61,7 +61,6 @@ export default function EpisodesPage() {
   const deleteEpisode = useDeleteEpisode();
   const togglePublish = useToggleEpisodePublish();
   const presignedUpload = usePresignedUpload();
-  const deleteFileMutation = useDeleteFile();
   const addSubtitle = useAddSubtitle();
   const removeSubtitle = useRemoveSubtitle();
 
@@ -135,26 +134,20 @@ export default function EpisodesPage() {
   };
 
   const handleVideoUpload = async (episodeId: string, file: File) => {
-    setUploadingEpisodeId(episodeId);
     try {
       const result = await presignedUpload.mutateAsync({ file, folder: 'original' });
       await triggerProcessing(episodeId, result.publicUrl);
     } catch (err) {
       console.error('Upload failed:', err);
       alert('Video upload failed. Please try again.');
-    } finally {
-      setUploadingEpisodeId(null);
     }
   };
 
   const handleVideoUrlReady = async (episodeId: string, videoUrl: string) => {
-    setUploadingEpisodeId(episodeId);
     try {
       await triggerProcessing(episodeId, videoUrl);
     } catch (err) {
       console.error('Processing trigger failed:', err);
-    } finally {
-      setUploadingEpisodeId(null);
     }
   };
 
@@ -228,7 +221,7 @@ export default function EpisodesPage() {
         <button
           onClick={openCreateModal}
           disabled={!selectedSeasonId}
-          className="flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+          className="flex items-center gap-2 rounded-md bg-brand px-4 py-2 text-sm font-medium text-brand-foreground hover:bg-brand-accent disabled:opacity-50"
         >
           <Plus className="h-4 w-4" />
           Add Episode
@@ -244,7 +237,7 @@ export default function EpisodesPage() {
                 <select
                   value={selectedAnimeId}
                   onChange={(e) => handleAnimeChange(e.target.value)}
-                  className="w-full appearance-none rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full appearance-none rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                 >
                   <option value="">
                     {animeLoading ? 'Loading anime...' : 'Choose an anime...'}
@@ -266,7 +259,7 @@ export default function EpisodesPage() {
                   value={selectedSeasonId}
                   onChange={(e) => setSelectedSeasonId(e.target.value)}
                   disabled={!selectedAnimeId}
-                  className="w-full appearance-none rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:opacity-50"
+                  className="w-full appearance-none rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25 disabled:opacity-50"
                 >
                   <option value="">
                     {!selectedAnimeId
@@ -320,14 +313,12 @@ export default function EpisodesPage() {
                     <tbody>
                       {episodes.map((episode) => {
                         const isExpanded = expandedEpisodeId === episode.id;
-                        const isUploading = uploadingEpisodeId === episode.id;
                         const isProcessing = processingEpisodeId === episode.id;
                         return (
                           <EpisodeRow
                             key={episode.id}
                             episode={episode}
                             isExpanded={isExpanded}
-                            isUploading={isUploading}
                             isProcessing={isProcessing}
                             onToggleExpand={() => setExpandedEpisodeId(isExpanded ? null : episode.id)}
                             onEdit={() => openEditModal(episode)}
@@ -373,11 +364,11 @@ export default function EpisodesPage() {
                     type="number"
                     min={1}
                     placeholder="1"
-                    className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                     {...register('episodeNumber')}
                   />
                   {errors.episodeNumber && (
-                    <p className="text-sm text-red-400">{errors.episodeNumber.message}</p>
+                    <p className="text-sm text-destructive">{errors.episodeNumber.message}</p>
                   )}
                 </div>
 
@@ -390,7 +381,7 @@ export default function EpisodesPage() {
                     type="number"
                     min={0}
                     placeholder="e.g. 1440"
-                    className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                     {...register('duration')}
                   />
                 </div>
@@ -404,11 +395,11 @@ export default function EpisodesPage() {
                   id="title"
                   type="type"
                   placeholder="Episode title"
-                  className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                   {...register('title')}
                 />
                 {errors.title && (
-                  <p className="text-sm text-red-400">{errors.title.message}</p>
+                  <p className="text-sm text-destructive">{errors.title.message}</p>
                 )}
               </div>
 
@@ -420,16 +411,15 @@ export default function EpisodesPage() {
                   id="synopsis"
                   rows={3}
                   placeholder="Optional synopsis"
-                  className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                   {...register('synopsis')}
                 />
               </div>
 
               {(createEpisode.isError || updateEpisode.isError) && (
-                <p className="text-sm text-red-400">
-                  {(createEpisode.error as any)?.response?.data?.message ||
-                    (updateEpisode.error as any)?.response?.data?.message ||
-                    'Something went wrong. Please try again.'}
+                <p className="text-sm text-destructive">
+                  {apiErrorMessage(createEpisode.error ?? updateEpisode.error,
+                    'Something went wrong. Please try again.')}
                 </p>
               )}
 
@@ -444,7 +434,7 @@ export default function EpisodesPage() {
                 <button
                   type="submit"
                   disabled={createEpisode.isPending || updateEpisode.isPending}
-                  className="flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                  className="flex items-center gap-2 rounded-md bg-brand px-4 py-2 text-sm font-medium text-brand-foreground hover:bg-brand-accent disabled:opacity-50"
                 >
                   {(createEpisode.isPending || updateEpisode.isPending) && (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -463,7 +453,6 @@ export default function EpisodesPage() {
 interface EpisodeRowProps {
   episode: Episode;
   isExpanded: boolean;
-  isUploading: boolean;
   isProcessing: boolean;
   onToggleExpand: () => void;
   onEdit: () => void;
@@ -480,7 +469,6 @@ interface EpisodeRowProps {
 function EpisodeRow({
   episode,
   isExpanded,
-  isUploading,
   isProcessing,
   onToggleExpand,
   onEdit,
@@ -493,8 +481,8 @@ function EpisodeRow({
   onRemoveSubtitle,
   onTriggerProcessing,
 }: EpisodeRowProps) {
-  const videoInputRef = useState<React.RefObject<HTMLInputElement | null>>(() => ({ current: null }))[0];
-  const subtitleInputRef = useState<React.RefObject<HTMLInputElement | null>>(() => ({ current: null }))[0];
+  const videoInputRef = useRef<HTMLInputElement>(null);
+  const subtitleInputRef = useRef<HTMLInputElement>(null);
 
   return (
     <>
@@ -505,7 +493,7 @@ function EpisodeRow({
             <button
               type="button"
               onClick={onToggleExpand}
-              className="text-card-foreground hover:text-blue-400"
+              className="text-card-foreground hover:text-brand-accent"
             >
               <ChevronDown className={`h-4 w-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
             </button>
@@ -516,7 +504,7 @@ function EpisodeRow({
           {formatDuration(episode.duration)}
         </td>
         <td className="py-3 pr-4">
-          <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[episode.processingStatus] ?? 'bg-gray-500/10 text-gray-400'}`}>
+          <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[episode.processingStatus] ?? 'bg-muted text-muted-foreground'}`}>
             {episode.processingStatus === 'PROCESSING' && <Loader2 className="h-3 w-3 animate-spin" />}
             {episode.processingStatus === 'COMPLETED' && <Check className="h-3 w-3" />}
             {episode.processingStatus === 'FAILED' && <AlertTriangle className="h-3 w-3" />}
@@ -527,8 +515,8 @@ function EpisodeRow({
           <span
             className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
               episode.isPublished
-                ? 'bg-green-500/10 text-green-400'
-                : 'bg-gray-500/10 text-gray-400'
+                ? 'bg-success/10 text-success'
+                : 'bg-muted text-muted-foreground'
             }`}
           >
             {episode.isPublished ? 'Published' : 'Draft'}
@@ -556,14 +544,14 @@ function EpisodeRow({
               title={episode.isPublished ? 'Unpublish' : 'Publish'}
             >
               {episode.isPublished ? (
-                <ToggleRight className="h-4 w-4 text-green-400" />
+                <ToggleRight className="h-4 w-4 text-success" />
               ) : (
                 <ToggleLeft className="h-4 w-4" />
               )}
             </button>
             <button
               onClick={onDelete}
-              className="rounded p-1.5 text-muted-foreground hover:bg-red-500/10 hover:text-red-400"
+              className="rounded p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
               title="Delete"
             >
               <Trash2 className="h-4 w-4" />
@@ -590,7 +578,7 @@ function EpisodeRow({
                   <button
                     onClick={onTriggerProcessing}
                     disabled={isProcessing}
-                    className="flex items-center gap-2 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                    className="flex items-center gap-2 rounded-md bg-brand px-3 py-1.5 text-xs font-medium text-brand-foreground hover:bg-brand-accent disabled:opacity-50"
                   >
                     {isProcessing ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />}
                     Trigger Processing
@@ -603,7 +591,7 @@ function EpisodeRow({
                       {episode.assets.map((asset) => (
                         <span
                           key={asset.id}
-                          className="rounded-full bg-green-500/10 px-2 py-0.5 text-xs font-medium text-green-400"
+                          className="rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success"
                         >
                           {asset.quality}p
                         </span>
@@ -655,7 +643,7 @@ function EpisodeRow({
                         <button
                           type="button"
                           onClick={() => onRemoveSubtitle(sub.id)}
-                          className="rounded p-1 text-muted-foreground hover:bg-red-500/10 hover:text-red-400"
+                          className="rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                         >
                           <X className="h-3 w-3" />
                         </button>

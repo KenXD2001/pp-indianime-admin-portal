@@ -47,9 +47,14 @@ function SidebarNav({ user, onLogout }: { user: User; onLogout: () => void }) {
 
   return (
     <div className="flex h-full w-64 flex-col border-r border-border bg-sidebar">
-      <div className="flex h-14 items-center border-b border-border px-4">
-        <Link href="/dashboard" className="text-lg font-bold text-sidebar-foreground">
-          PP Indianime
+      <div className="flex h-14 shrink-0 items-center border-b border-border px-4">
+        <Link href="/dashboard" className="flex items-center gap-2" aria-label="INDIANIME Admin — dashboard">
+          <span className="font-gang-of-three text-base tracking-[0.18em] text-sidebar-foreground">
+            INDIANIME
+          </span>
+          <span className="rounded border border-brand/40 bg-brand/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.22em] text-brand-accent">
+            Admin
+          </span>
         </Link>
       </div>
       <nav className="flex-1 space-y-1 p-2">
@@ -68,7 +73,7 @@ function SidebarNav({ user, onLogout }: { user: User; onLogout: () => void }) {
                   : 'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
               )}
             >
-              <item.icon className="h-4 w-4" />
+              <item.icon className={cn('h-4 w-4 shrink-0 transition-colors', isActive && 'text-brand')} />
               {item.name}
             </Link>
           );
@@ -107,7 +112,7 @@ function SidebarNav({ user, onLogout }: { user: User; onLogout: () => void }) {
                 <hr className="border-border" />
                 <button
                   onClick={() => { setUserMenuOpen(false); onLogout(); }}
-                  className="flex w-full items-center gap-2 px-3 py-2 text-sm text-red-400 hover:bg-accent"
+                  className="flex w-full items-center gap-2 px-3 py-2 text-sm text-destructive hover:bg-accent"
                 >
                   <LogOut className="h-4 w-4" />
                   Logout

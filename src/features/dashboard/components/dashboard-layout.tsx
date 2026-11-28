@@ -20,8 +20,12 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-500 border-t-transparent" />
-          <p className="text-sm text-muted-foreground">Loading...</p>
+          <div
+            className="h-9 w-9 animate-spin rounded-full border-2 border-brand/20 border-t-brand"
+            role="status"
+            aria-label="Loading"
+          />
+          <p className="text-sm text-muted-foreground">Loading console…</p>
         </div>
       </div>
     );

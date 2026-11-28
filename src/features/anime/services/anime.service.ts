@@ -1,5 +1,5 @@
 import apiClient from '@/services/api';
-import { Anime, AnimeListResponse } from '@/types';
+import { Anime, AnimeListResponse, AnimeRelation, RelationInput } from '@/types';
 
 interface AnimeFilters {
   page?: number;
@@ -50,6 +50,18 @@ export const animeService = {
 
   async togglePublish(id: string): Promise<Anime> {
     const response = await apiClient.put(`/api/v1/anime/${id}/publish`);
+    return response.data.data;
+  },
+
+  async getRelations(id: string): Promise<AnimeRelation[]> {
+    const response = await apiClient.get(`/api/v1/anime/${id}/relations`);
+    return response.data.data.relations;
+  },
+
+  async setRelations(id: string, relations: RelationInput[]): Promise<AnimeRelation[]> {
+    const response = await apiClient.put(`/api/v1/anime/${id}/relations`, {
+      relations,
+    });
     return response.data.data;
   },
 };

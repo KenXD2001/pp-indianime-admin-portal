@@ -1,10 +1,22 @@
 @import "tailwindcss";
 
+@layer base {
+  @font-face {
+    font-family: 'Gang of Three';
+    font-style: normal;
+    font-weight: 400;
+    src: local('Gang of Three'),
+      url('https://fonts.cdnfonts.com/s/5602/go3v2.woff') format('woff');
+    font-display: swap;
+  }
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-gang-of-three: 'Gang of Three', sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -31,39 +43,59 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-accent: var(--brand-accent);
+  --color-rating: var(--rating);
+  --color-rating-foreground: var(--rating-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
   --radius: var(--radius);
 }
 
+/* ---------- Light theme (clean professional, brand-tinted) ---------- */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: oklch(0.985 0.003 280);
+  --foreground: oklch(0.21 0.02 285);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.21 0.02 285);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.21 0.02 285);
+  --primary: oklch(0.25 0.03 285);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.96 0.005 280);
+  --secondary-foreground: oklch(0.25 0.02 285);
+  --muted: oklch(0.96 0.005 280);
+  --muted-foreground: oklch(0.5 0.02 280);
+  --accent: oklch(0.955 0.01 280);
+  --accent-foreground: oklch(0.3 0.05 280);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: oklch(0.91 0.006 280);
+  --input: oklch(0.91 0.006 280);
+  --ring: oklch(0.53 0.24 280 / 45%);
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar: oklch(0.975 0.004 280);
+  --sidebar-foreground: oklch(0.25 0.02 285);
+  --sidebar-primary: oklch(0.53 0.24 280);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar-accent: oklch(0.94 0.012 280);
+  --sidebar-accent-foreground: oklch(0.35 0.08 280);
+  --sidebar-border: oklch(0.91 0.006 280);
+  --sidebar-ring: oklch(0.53 0.24 280 / 45%);
+  --brand: oklch(0.53 0.24 280);
+  --brand-foreground: oklch(1 0 0);
+  --brand-accent: oklch(0.58 0.23 280);
+  --rating: oklch(0.82 0.16 85);
+  --rating-foreground: oklch(0.25 0.02 285);
+  --success: oklch(0.58 0.17 160);
+  --success-foreground: oklch(0.985 0 0);
+  --warning: oklch(0.75 0.16 70);
+  --warning-foreground: oklch(0.25 0.02 285);
 }
 
+/* ---------- Dark theme (matches the INDIANIME user portal) ---------- */
 .dark {
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
@@ -85,16 +117,81 @@
   --ring: oklch(0.556 0 0);
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary: oklch(0.53 0.24 280);
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.269 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+  --brand: oklch(0.65 0.22 280);
+  --brand-foreground: oklch(1 0 0);
+  --brand-accent: oklch(0.72 0.18 280);
+  --rating: oklch(0.82 0.16 85);
+  --rating-foreground: oklch(0.145 0 0);
+  --success: oklch(0.7 0.16 160);
+  --success-foreground: oklch(0.985 0 0);
+  --warning: oklch(0.78 0.16 70);
+  --warning-foreground: oklch(0.145 0 0);
 }
 
 body {
   @apply bg-background text-foreground antialiased;
+}
+
+/* Global scrollbar baseline - applies to every scrollable area unless overridden */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--foreground) 22%, transparent) transparent;
+}
+html::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+html::-webkit-scrollbar-track {
+  background: transparent;
+}
+html::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--foreground) 22%, transparent);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  border-radius: 9999px;
+}
+html::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--foreground) 38%, transparent);
+  background-clip: padding-box;
+}
+html::-webkit-scrollbar-thumb:active {
+  background: color-mix(in oklab, var(--brand) 70%, transparent);
+  background-clip: padding-box;
+}
+html::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--foreground) 22%, transparent);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  border-radius: 9999px;
+  transition: background-color 160ms ease;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--foreground) 38%, transparent);
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:active {
+  background: color-mix(in oklab, var(--brand) 70%, transparent);
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -102,6 +199,222 @@ body {
   html.theme-transition *,
   html.theme-transition *::before,
   html.theme-transition *::after {
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease !important;
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease,
+      border-color 0.3s ease,
+      box-shadow 0.3s ease !important;
   }
+
+  html {
+    transition:
+      background-color 0.4s ease,
+      color 0.4s ease !important;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes fadeIn {
+    from {
+      opacity: 1;
+      transform: none;
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@layer utilities {
+  .logo-font {
+    font-family: 'Gang of Three', sans-serif;
+    letter-spacing: 0.02em;
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease-out both;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* ---------- Modern scrollbar (default) ---------- */
+  .scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--foreground) 22%, transparent) transparent;
+    scrollbar-gutter: stable;
+  }
+
+  .scrollbar::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+    margin: 4px 0;
+  }
+
+  .scrollbar::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--foreground) 22%, transparent);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    border-radius: 9999px;
+    transition: background-color 160ms ease;
+  }
+
+  .scrollbar::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklab, var(--foreground) 38%, transparent);
+    background-clip: padding-box;
+  }
+
+  .scrollbar::-webkit-scrollbar-thumb:active {
+    background: color-mix(in oklab, var(--brand) 70%, transparent);
+    background-clip: padding-box;
+  }
+
+  .scrollbar::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  /* ---------- Thin scrollbar (subtle, hover-only visibility) ---------- */
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    scrollbar-gutter: stable;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 9999px;
+    transition: background-color 160ms ease;
+  }
+
+  .scrollbar-thin:hover::-webkit-scrollbar-thumb,
+  .scrollbar-thin:focus-within::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--foreground) 28%, transparent);
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklab, var(--foreground) 45%, transparent) !important;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb:active {
+    background: color-mix(in oklab, var(--brand) 70%, transparent) !important;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  /* ---------- Brand accent scrollbar (for dropdowns) ---------- */
+  .scrollbar-brand {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--brand) 55%, transparent) transparent;
+    scrollbar-gutter: stable;
+  }
+
+  .scrollbar-brand::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .scrollbar-brand::-webkit-scrollbar-track {
+    background: transparent;
+    margin: 4px 0;
+  }
+
+  .scrollbar-brand::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--brand) 55%, transparent);
+    border-radius: 9999px;
+    transition: background-color 160ms ease;
+  }
+
+  .scrollbar-brand:hover::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--brand) 75%, transparent);
+  }
+
+  .scrollbar-brand::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  .icon-glow {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2rem;
+    width: 2rem;
+    border-radius: 9999px;
+    color: var(--foreground);
+
+    transition:
+      background-color 180ms ease,
+      transform 180ms ease,
+      backdrop-filter 180ms ease,
+      -webkit-backdrop-filter 180ms ease;
+  }
+
+  .icon-glow:hover {
+    background: color-mix(in oklab, white 20%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .icon-glow:active {
+    transform: scale(0.96);
+    background: color-mix(in oklab, var(--background) 45%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .icon-glow:focus-visible {
+    outline: none;
+    border-color: color-mix(in oklab, var(--foreground) 35%, transparent);
+    box-shadow:
+      0 0 0 2px color-mix(in oklab, var(--ring) 60%, transparent),
+      0 8px 24px color-mix(in oklab, black 18%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .icon-glow {
+      transition: none;
+    }
+
+    .icon-glow:active {
+      transform: none;
+    }
+  }
+}
+
+button:hover {
+  cursor: pointer;
 }

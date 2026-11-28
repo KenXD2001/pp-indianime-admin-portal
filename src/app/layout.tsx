@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PP Indianime - Admin Portal",
-  description: "Admin portal for managing PP Indianime content",
+  title: "INDIANIME — Admin Console",
+  description: "Administrative console for the INDIANIME anime streaming platform — manage catalog, episodes, seasons and community.",
 };
 
 const themeScript = `

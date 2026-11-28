@@ -39,7 +39,7 @@ export function useRegister() {
 }
 
 export function useProfile() {
-  const { setUser, setLoading } = useAuthStore();
+  const { setUser } = useAuthStore();
 
   return useQuery({
     queryKey: ['profile'],

@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: ["192.168.1.4", "10.5.49.206", "localhost"],
+  allowedDevOrigins: ["localhost"],
   images: {
     remotePatterns: [
       {
@@ -23,6 +23,26 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "img.youtube.com",
+      },
+      {
+        protocol: "http",
+        hostname: "localhost",
+        port: "8081",
+      },
+      {
+        protocol: "http",
+        hostname: "127.0.0.1",
+        port: "8081",
+      },
+      {
+        protocol: "http",
+        hostname: "localhost",
+        port: "4569",
+      },
+      {
+        protocol: "http",
+        hostname: "127.0.0.1",
+        port: "4569",
       },
     ],
   },

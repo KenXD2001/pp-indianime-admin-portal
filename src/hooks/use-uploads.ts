@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { uploadsService, type UploadResult, type PresignedUrlResult } from '@/services/uploads';
+import { uploadsService } from '@/services/uploads';
 import { subtitlesService } from '@/services/subtitles';
 
 export function useUploadFile() {

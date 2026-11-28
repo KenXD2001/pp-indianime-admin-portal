@@ -11,6 +11,7 @@ import {
   useDeleteGenre,
 } from '@/features/genres/hooks/use-genres';
 import type { Genre } from '@/types';
+import { apiErrorMessage } from '@/lib/api-error';
 
 const genreSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -38,14 +39,11 @@ export default function GenresPage() {
     register,
     handleSubmit,
     reset,
-    watch,
     setValue,
     formState: { errors },
   } = useForm<GenreFormData>({
     resolver: zodResolver(genreSchema),
   });
-
-  const nameValue = watch('name');
 
   const openCreateModal = () => {
     setEditingGenre(null);
@@ -74,8 +72,8 @@ export default function GenresPage() {
             alert('Genre updated successfully.');
             closeModal();
           },
-          onError: (err: any) => {
-            alert(err?.response?.data?.message || 'Failed to update genre.');
+          onError: (err: Error) => {
+            alert(apiErrorMessage(err, 'Failed to update genre.'));
           },
         }
       );
@@ -85,8 +83,8 @@ export default function GenresPage() {
           alert('Genre created successfully.');
           closeModal();
         },
-        onError: (err: any) => {
-          alert(err?.response?.data?.message || 'Failed to create genre.');
+        onError: (err: Error) => {
+          alert(apiErrorMessage(err, 'Failed to create genre.'));
         },
       });
     }
@@ -96,8 +94,8 @@ export default function GenresPage() {
     if (window.confirm(`Delete genre "${genre.name}"? This cannot be undone.`)) {
       deleteGenre.mutate(genre.id, {
         onSuccess: () => alert('Genre deleted successfully.'),
-        onError: (err: any) => {
-          alert(err?.response?.data?.message || 'Failed to delete genre.');
+        onError: (err: Error) => {
+          alert(apiErrorMessage(err, 'Failed to delete genre.'));
         },
       });
     }
@@ -112,7 +110,7 @@ export default function GenresPage() {
         </div>
         <button
           onClick={openCreateModal}
-          className="flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className="flex items-center gap-2 rounded-md bg-brand px-4 py-2 text-sm font-medium text-brand-foreground hover:bg-brand-accent"
         >
           <Plus className="h-4 w-4" />
           Add Genre
@@ -126,7 +124,7 @@ export default function GenresPage() {
           </div>
         ) : isError ? (
           <div className="py-12 text-center">
-            <p className="text-sm text-red-400">Failed to load genres. Please try again.</p>
+            <p className="text-sm text-destructive">Failed to load genres. Please try again.</p>
           </div>
         ) : !genres || genres.length === 0 ? (
           <div className="py-12 text-center">
@@ -166,7 +164,7 @@ export default function GenresPage() {
                         </button>
                         <button
                           onClick={() => handleDelete(genre)}
-                          className="rounded p-1.5 text-muted-foreground hover:bg-red-500/10 hover:text-red-400"
+                          className="rounded p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -196,7 +194,7 @@ export default function GenresPage() {
                   id="name"
                   type="text"
                   placeholder="e.g. Action"
-                  className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                   {...register('name', {
                     onChange: (e) => {
                       if (!editingGenre) {
@@ -206,7 +204,7 @@ export default function GenresPage() {
                   })}
                 />
                 {errors.name && (
-                  <p className="text-sm text-red-400">{errors.name.message}</p>
+                  <p className="text-sm text-destructive">{errors.name.message}</p>
                 )}
               </div>
 
@@ -218,19 +216,18 @@ export default function GenresPage() {
                   id="slug"
                   type="text"
                   placeholder="e.g. action"
-                  className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                   {...register('slug')}
                 />
                 {errors.slug && (
-                  <p className="text-sm text-red-400">{errors.slug.message}</p>
+                  <p className="text-sm text-destructive">{errors.slug.message}</p>
                 )}
               </div>
 
               {(createGenre.isError || updateGenre.isError) && (
-                <p className="text-sm text-red-400">
-                  {(createGenre.error as any)?.response?.data?.message ||
-                    (updateGenre.error as any)?.response?.data?.message ||
-                    'Something went wrong. Please try again.'}
+                <p className="text-sm text-destructive">
+                  {apiErrorMessage(createGenre.error ?? updateGenre.error,
+                    'Something went wrong. Please try again.')}
                 </p>
               )}
 
@@ -245,7 +242,7 @@ export default function GenresPage() {
                 <button
                   type="submit"
                   disabled={createGenre.isPending || updateGenre.isPending}
-                  className="flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                  className="flex items-center gap-2 rounded-md bg-brand px-4 py-2 text-sm font-medium text-brand-foreground hover:bg-brand-accent disabled:opacity-50"
                 >
                   {(createGenre.isPending || updateGenre.isPending) && (
                     <Loader2 className="h-4 w-4 animate-spin" />

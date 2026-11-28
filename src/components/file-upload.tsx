@@ -124,8 +124,8 @@ export function FileUpload({
 
         onUploadComplete(url);
       }
-    } catch (err: any) {
-      setError(err.message || 'Upload failed');
+    } catch (err: unknown) {
+      setError(err instanceof Error && err.message ? err.message : 'Upload failed');
     } finally {
       setUploading(false);
       setUploadProgress(0);
@@ -162,7 +162,7 @@ export function FileUpload({
                 type="button"
                 onClick={onDelete}
                 disabled={uploading}
-                className="rounded p-1.5 text-muted-foreground hover:bg-red-500/10 hover:text-red-400"
+                className="rounded p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                 title="Remove"
               >
                 <X className="h-4 w-4" />
@@ -175,7 +175,7 @@ export function FileUpload({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="flex w-full items-center justify-center gap-2 rounded-md border-2 border-dashed border-border bg-secondary/50 px-4 py-6 text-sm text-muted-foreground transition-colors hover:border-blue-500/50 hover:bg-secondary hover:text-foreground disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-2 rounded-md border-2 border-dashed border-border bg-secondary/50 px-4 py-6 text-sm text-muted-foreground transition-colors hover:border-brand/60/50 hover:bg-secondary hover:text-foreground disabled:opacity-50"
         >
           {uploading ? (
             <>
@@ -194,13 +194,13 @@ export function FileUpload({
       {uploading && (
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary">
           <div
-            className="h-full rounded-full bg-blue-500 transition-all duration-300"
+            className="h-full rounded-full bg-brand transition-all duration-300"
             style={{ width: `${uploadProgress}%` }}
           />
         </div>
       )}
 
-      {error && <p className="mt-1.5 text-xs text-red-400">{error}</p>}
+      {error && <p className="mt-1.5 text-xs text-destructive">{error}</p>}
 
       <input
         ref={inputRef}

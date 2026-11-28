@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "dotenv -e .env -- sh -c 'next dev -H $HOST'",
+    "dev": "next dev -H localhost -p 3031",
     "build": "next build",
-    "start": "dotenv -e .env -- next start",
+    "start": "next start -H localhost -p 3031",
     "lint": "eslint"
   },
   "dependencies": {
@@ -29,7 +29,6 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "dotenv-cli": "^11.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
     "tailwindcss": "^4",

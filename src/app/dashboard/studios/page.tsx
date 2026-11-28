@@ -10,6 +10,7 @@ import {
   useUpdateStudio,
   useDeleteStudio,
 } from '@/features/studios/hooks/use-studios';
+import { apiErrorMessage } from '@/lib/api-error';
 
 const studioSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -81,8 +82,8 @@ export default function StudiosPage() {
             alert('Studio updated successfully.');
             closeModal();
           },
-          onError: (error: any) => {
-            alert(error?.response?.data?.message || 'Failed to update studio.');
+          onError: (error: Error) => {
+            alert(apiErrorMessage(error, 'Failed to update studio.'));
           },
         }
       );
@@ -92,8 +93,8 @@ export default function StudiosPage() {
           alert('Studio created successfully.');
           closeModal();
         },
-        onError: (error: any) => {
-          alert(error?.response?.data?.message || 'Failed to create studio.');
+        onError: (error: Error) => {
+          alert(apiErrorMessage(error, 'Failed to create studio.'));
         },
       });
     }
@@ -103,8 +104,8 @@ export default function StudiosPage() {
     if (window.confirm(`Delete studio "${studio.name}"? This cannot be undone.`)) {
       deleteStudio.mutate(studio.id, {
         onSuccess: () => alert('Studio deleted successfully.'),
-        onError: (error: any) => {
-          alert(error?.response?.data?.message || 'Failed to delete studio.');
+        onError: (error: Error) => {
+          alert(apiErrorMessage(error, 'Failed to delete studio.'));
         },
       });
     }
@@ -119,7 +120,7 @@ export default function StudiosPage() {
         </div>
         <button
           onClick={openCreateModal}
-          className="flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+          className="flex items-center gap-2 rounded-md bg-brand px-4 py-2 text-sm font-medium text-brand-foreground hover:bg-brand-accent disabled:opacity-50"
         >
           <Plus className="h-4 w-4" />
           Add Studio
@@ -133,7 +134,7 @@ export default function StudiosPage() {
           </div>
         ) : isError ? (
           <div className="py-12 text-center">
-            <p className="text-sm text-red-400">Failed to load studios.</p>
+            <p className="text-sm text-destructive">Failed to load studios.</p>
           </div>
         ) : !studios || studios.length === 0 ? (
           <div className="py-12 text-center">
@@ -163,7 +164,7 @@ export default function StudiosPage() {
                           href={studio.website}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-blue-400 hover:underline"
+                          className="text-brand-accent hover:underline"
                         >
                           {studio.website}
                         </a>
@@ -184,7 +185,7 @@ export default function StudiosPage() {
                         </button>
                         <button
                           onClick={() => handleDelete(studio)}
-                          className="rounded p-1.5 text-muted-foreground hover:bg-red-500/10 hover:text-red-400"
+                          className="rounded p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -214,11 +215,11 @@ export default function StudiosPage() {
                   id="name"
                   type="text"
                   placeholder="Studio name"
-                  className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                   {...register('name')}
                 />
                 {errors.name && (
-                  <p className="text-sm text-red-400">{errors.name.message}</p>
+                  <p className="text-sm text-destructive">{errors.name.message}</p>
                 )}
               </div>
 
@@ -230,11 +231,11 @@ export default function StudiosPage() {
                   id="logoUrl"
                   type="text"
                   placeholder="https://example.com/logo.png"
-                  className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                   {...register('logoUrl')}
                 />
                 {errors.logoUrl && (
-                  <p className="text-sm text-red-400">{errors.logoUrl.message}</p>
+                  <p className="text-sm text-destructive">{errors.logoUrl.message}</p>
                 )}
               </div>
 
@@ -246,19 +247,18 @@ export default function StudiosPage() {
                   id="website"
                   type="text"
                   placeholder="https://example.com"
-                  className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                   {...register('website')}
                 />
                 {errors.website && (
-                  <p className="text-sm text-red-400">{errors.website.message}</p>
+                  <p className="text-sm text-destructive">{errors.website.message}</p>
                 )}
               </div>
 
               {(createStudio.isError || updateStudio.isError) && (
-                <p className="text-sm text-red-400">
-                  {(createStudio.error as any)?.response?.data?.message ||
-                    (updateStudio.error as any)?.response?.data?.message ||
-                    'Something went wrong. Please try again.'}
+                <p className="text-sm text-destructive">
+                  {apiErrorMessage(createStudio.error ?? updateStudio.error,
+                    'Something went wrong. Please try again.')}
                 </p>
               )}
 
@@ -273,7 +273,7 @@ export default function StudiosPage() {
                 <button
                   type="submit"
                   disabled={createStudio.isPending || updateStudio.isPending}
-                  className="flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                  className="flex items-center gap-2 rounded-md bg-brand px-4 py-2 text-sm font-medium text-brand-foreground hover:bg-brand-accent disabled:opacity-50"
                 >
                   {(createStudio.isPending || updateStudio.isPending) && (
                     <Loader2 className="h-4 w-4 animate-spin" />

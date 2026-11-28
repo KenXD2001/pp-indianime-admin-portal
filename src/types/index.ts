@@ -51,6 +51,48 @@ export interface AnimeGenre {
   genre: Genre;
 }
 
+export interface RelatedAnimeCard {
+  id: string;
+  title: string;
+  posterUrl: string | null;
+  bannerUrl: string | null;
+  format: string | null;
+  type: string | null;
+  seasonYear: number | null;
+  releaseDate: string | null;
+  averageRating: number | null;
+  totalEpisodes: number | null;
+  status: string | null;
+  countryOfOrigin: string | null;
+}
+
+export type RelationType =
+  | 'PREQUEL'
+  | 'SEQUEL'
+  | 'SIDE_STORY'
+  | 'MOVIE'
+  | 'ONA'
+  | 'OVA'
+  | 'SPECIAL'
+  | 'SPIN_OFF'
+  | 'SUMMARY'
+  | 'OTHER';
+
+export interface AnimeRelation {
+  id: string;
+  relation: RelationType;
+  order: number;
+  direction?: 'outgoing' | 'incoming';
+  relatedAnime?: RelatedAnimeCard;
+  anime?: RelatedAnimeCard;
+}
+
+export interface RelationInput {
+  relatedAnimeId: string;
+  relation: RelationType;
+  order?: number;
+}
+
 export interface Season {
   id: string;
   title: string | null;
@@ -117,6 +159,7 @@ export interface Anime {
   source: string | null;
   countryOfOrigin: string | null;
   isPublished: boolean;
+  relations?: AnimeRelation[];
   createdAt: string;
   updatedAt: string;
   studioId: string | null;
@@ -127,7 +170,7 @@ export interface Anime {
   completionPercentage?: number | null;
 }
 
-export interface PaginationResponse<T> {
+export interface PaginationResponse {
   pagination: {
     page: number;
     limit: number;
@@ -136,11 +179,11 @@ export interface PaginationResponse<T> {
   };
 }
 
-export interface AnimeListResponse extends PaginationResponse<Anime> {
+export interface AnimeListResponse extends PaginationResponse {
   anime: Anime[];
 }
 
-export interface UserListResponse extends PaginationResponse<User> {
+export interface UserListResponse extends PaginationResponse {
   users: User[];
 }
 

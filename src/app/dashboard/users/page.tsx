@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Loader2, Trash2, ChevronLeft, ChevronRight, Users as UsersIcon } from 'lucide-react';
 import { useUserList, useDeleteUser } from '@/features/users/hooks/use-users';
+import { apiErrorMessage } from '@/lib/api-error';
 
 export default function UsersPage() {
   const [page, setPage] = useState(1);
@@ -33,8 +34,8 @@ export default function UsersPage() {
           </div>
         ) : isError ? (
           <div className="py-24 text-center">
-            <p className="text-sm text-red-400">
-              {(error as any)?.response?.data?.message || 'Failed to load users. Please try again.'}
+            <p className="text-sm text-destructive">
+              {apiErrorMessage(error, 'Failed to load users. Please try again.')}
             </p>
           </div>
         ) : users.length === 0 ? (
@@ -68,7 +69,7 @@ export default function UsersPage() {
                       <span
                         className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
                           user.role === 'ADMIN'
-                            ? 'bg-blue-500/10 text-blue-400'
+                            ? 'bg-brand/10 text-brand-accent'
                             : 'bg-secondary text-muted-foreground'
                         }`}
                       >
@@ -82,7 +83,7 @@ export default function UsersPage() {
                       <button
                         onClick={() => handleDelete(user.id, user.username)}
                         disabled={deleteUser.isPending}
-                        className="rounded p-1.5 text-muted-foreground hover:bg-red-500/10 hover:text-red-400 disabled:opacity-50"
+                        className="rounded p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>

@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { Loader2, Save } from 'lucide-react';
 import { useAuthStore } from '@/stores/auth-store';
 import { useUpdateProfile, useUpdatePassword } from '@/features/users/hooks/use-users';
+import { apiErrorMessage } from '@/lib/api-error';
 
 const profileSchema = z.object({
   displayName: z.string().optional(),
@@ -71,8 +72,8 @@ export default function SettingsPage() {
           alert('Password updated successfully.');
           resetPassword();
         },
-        onError: (err: any) => {
-          alert(err?.response?.data?.message || 'Failed to update password. Please try again.');
+        onError: (err: Error) => {
+          alert(apiErrorMessage(err, 'Failed to update password. Please try again.'));
         },
       }
     );
@@ -116,11 +117,11 @@ export default function SettingsPage() {
               <input
                 id="username"
                 type="text"
-                className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                 {...registerProfile('username')}
               />
               {profileErrors.username && (
-                <p className="text-sm text-red-400">{profileErrors.username.message}</p>
+                <p className="text-sm text-destructive">{profileErrors.username.message}</p>
               )}
             </div>
             <div className="space-y-2">
@@ -131,15 +132,15 @@ export default function SettingsPage() {
                 id="displayName"
                 type="text"
                 placeholder="Optional"
-                className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                 {...registerProfile('displayName')}
               />
             </div>
           </div>
 
           {updateProfile.isError && (
-            <p className="text-sm text-red-400">
-              {(updateProfile.error as any)?.response?.data?.message || 'Failed to update profile.'}
+            <p className="text-sm text-destructive">
+              {apiErrorMessage(updateProfile.error, 'Failed to update profile.')}
             </p>
           )}
 
@@ -147,7 +148,7 @@ export default function SettingsPage() {
             <button
               type="submit"
               disabled={updateProfile.isPending}
-              className="flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+              className="flex items-center gap-2 rounded-md bg-brand px-4 py-2 text-sm font-medium text-brand-foreground hover:bg-brand-accent disabled:opacity-50"
             >
               {updateProfile.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
               <Save className="h-4 w-4" />
@@ -170,11 +171,11 @@ export default function SettingsPage() {
             <input
               id="currentPassword"
               type="password"
-              className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
               {...registerPassword('currentPassword')}
             />
             {passwordErrors.currentPassword && (
-              <p className="text-sm text-red-400">{passwordErrors.currentPassword.message}</p>
+              <p className="text-sm text-destructive">{passwordErrors.currentPassword.message}</p>
             )}
           </div>
 
@@ -186,11 +187,11 @@ export default function SettingsPage() {
               <input
                 id="newPassword"
                 type="password"
-                className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                 {...registerPassword('newPassword')}
               />
               {passwordErrors.newPassword && (
-                <p className="text-sm text-red-400">{passwordErrors.newPassword.message}</p>
+                <p className="text-sm text-destructive">{passwordErrors.newPassword.message}</p>
               )}
             </div>
             <div className="space-y-2">
@@ -200,11 +201,11 @@ export default function SettingsPage() {
               <input
                 id="confirmPassword"
                 type="password"
-                className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                 {...registerPassword('confirmPassword')}
               />
               {passwordErrors.confirmPassword && (
-                <p className="text-sm text-red-400">{passwordErrors.confirmPassword.message}</p>
+                <p className="text-sm text-destructive">{passwordErrors.confirmPassword.message}</p>
               )}
             </div>
           </div>
@@ -213,7 +214,7 @@ export default function SettingsPage() {
             <button
               type="submit"
               disabled={updatePassword.isPending}
-              className="flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+              className="flex items-center gap-2 rounded-md bg-brand px-4 py-2 text-sm font-medium text-brand-foreground hover:bg-brand-accent disabled:opacity-50"
             >
               {updatePassword.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
               <Save className="h-4 w-4" />

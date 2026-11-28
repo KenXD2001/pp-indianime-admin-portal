@@ -13,6 +13,7 @@ import {
 } from '@/features/seasons/hooks/use-seasons';
 import { FileUpload } from '@/components/file-upload';
 import type { Season } from '@/types';
+import { apiErrorMessage } from '@/lib/api-error';
 
 const seasonSchema = z.object({
   title: z.string().optional(),
@@ -56,7 +57,6 @@ export default function SeasonsPage() {
   });
 
   const animeList = animeData?.anime ?? [];
-  const selectedAnime = animeList.find((a) => a.id === selectedAnimeId);
 
   const openCreateModal = () => {
     setEditingSeason(null);
@@ -124,7 +124,7 @@ export default function SeasonsPage() {
         <button
           onClick={openCreateModal}
           disabled={!selectedAnimeId}
-          className="flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+          className="flex items-center gap-2 rounded-md bg-brand px-4 py-2 text-sm font-medium text-brand-foreground hover:bg-brand-accent disabled:opacity-50"
         >
           <Plus className="h-4 w-4" />
           Add Season
@@ -139,7 +139,7 @@ export default function SeasonsPage() {
               <select
                 value={selectedAnimeId}
                 onChange={(e) => setSelectedAnimeId(e.target.value)}
-                className="w-full appearance-none rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full appearance-none rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
               >
                 <option value="">
                   {animeLoading ? 'Loading anime...' : 'Choose an anime...'}
@@ -201,7 +201,7 @@ export default function SeasonsPage() {
                           </td>
                           <td className="py-3 pr-4">
                             {season.posterUrl ? (
-                              <span className="inline-flex items-center rounded-full bg-green-500/10 px-2 py-0.5 text-xs font-medium text-green-400">
+                              <span className="inline-flex items-center rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success">
                                 Set
                               </span>
                             ) : (
@@ -210,7 +210,7 @@ export default function SeasonsPage() {
                           </td>
                           <td className="py-3 pr-4">
                             {season.trailerUrl ? (
-                              <span className="inline-flex items-center rounded-full bg-green-500/10 px-2 py-0.5 text-xs font-medium text-green-400">
+                              <span className="inline-flex items-center rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success">
                                 Set
                               </span>
                             ) : (
@@ -230,7 +230,7 @@ export default function SeasonsPage() {
                               </button>
                               <button
                                 onClick={() => handleDelete(season)}
-                                className="rounded p-1.5 text-muted-foreground hover:bg-red-500/10 hover:text-red-400"
+                                className="rounded p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                               >
                                 <Trash2 className="h-4 w-4" />
                               </button>
@@ -263,11 +263,11 @@ export default function SeasonsPage() {
                   id="title"
                   type="text"
                   placeholder={editingSeason ? `Season ${editingSeason.order}` : 'e.g., Final Season'}
-                  className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                   {...register('title')}
                 />
                 {errors.title && (
-                  <p className="text-sm text-red-400">{errors.title.message}</p>
+                  <p className="text-sm text-destructive">{errors.title.message}</p>
                 )}
               </div>
 
@@ -279,7 +279,7 @@ export default function SeasonsPage() {
                   id="synopsis"
                   rows={3}
                   placeholder="Optional synopsis"
-                  className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                   {...register('synopsis')}
                 />
               </div>
@@ -292,7 +292,7 @@ export default function SeasonsPage() {
                   <div className="relative">
                     <select
                       id="seasonPeriod"
-                      className="w-full appearance-none rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-full appearance-none rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                       {...register('seasonPeriod')}
                     >
                       <option value="">Select period</option>
@@ -314,7 +314,7 @@ export default function SeasonsPage() {
                     id="seasonYear"
                     type="number"
                     placeholder="e.g. 2024"
-                    className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                     {...register('seasonYear')}
                   />
                 </div>
@@ -338,16 +338,15 @@ export default function SeasonsPage() {
                   id="trailerUrl"
                   type="url"
                   placeholder="https://youtu.be/..."
-                  className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                   {...register('trailerUrl')}
                 />
               </div>
 
               {(createSeason.isError || updateSeason.isError) && (
-                <p className="text-sm text-red-400">
-                  {(createSeason.error as any)?.response?.data?.message ||
-                    (updateSeason.error as any)?.response?.data?.message ||
-                    'Something went wrong. Please try again.'}
+                <p className="text-sm text-destructive">
+                  {apiErrorMessage(createSeason.error ?? updateSeason.error,
+                    'Something went wrong. Please try again.')}
                 </p>
               )}
 
@@ -362,7 +361,7 @@ export default function SeasonsPage() {
                 <button
                   type="submit"
                   disabled={createSeason.isPending || updateSeason.isPending}
-                  className="flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                  className="flex items-center gap-2 rounded-md bg-brand px-4 py-2 text-sm font-medium text-brand-foreground hover:bg-brand-accent disabled:opacity-50"
                 >
                   {(createSeason.isPending || updateSeason.isPending) && (
                     <Loader2 className="h-4 w-4 animate-spin" />

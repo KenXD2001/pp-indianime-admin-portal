@@ -25,7 +25,9 @@ import {
 import { useGenres } from '@/features/genres/hooks/use-genres';
 import { useStudios } from '@/features/studios/hooks/use-studios';
 import { useTags } from '@/features/tags/hooks/use-tags';
+import { RelationsManager } from '@/features/anime/components/relations-manager';
 import type { Anime } from '@/types';
+import { apiErrorMessage } from '@/lib/api-error';
 
 const animeSchema = z.object({
   title: z.string().min(1, 'Title is required'),
@@ -41,7 +43,8 @@ const animeSchema = z.object({
   posterUrl: z.string().optional(),
   bannerUrl: z.string().optional(),
 });
-type AnimeFormData = z.infer<typeof animeSchema>;
+type AnimeFormInput = z.input<typeof animeSchema>;
+type AnimeFormData = z.output<typeof animeSchema>;
 
 const FORMATS = ['TV', 'MOVIE', 'OVA', 'ONA', 'SPECIAL', 'MUSIC'] as const;
 const STATUSES = ['ongoing', 'completed', 'upcoming'] as const;
@@ -49,9 +52,18 @@ const SOURCES = ['MANGA', 'LIGHT_NOVEL', 'WEB_NOVEL', 'VISUAL_NOVEL', 'GAME', 'O
 const COUNTRIES = ['JAPAN', 'CHINA', 'KOREA', 'USA'] as const;
 
 const STATUS_STYLES: Record<string, string> = {
-  ongoing: 'bg-blue-500/10 text-blue-400',
-  completed: 'bg-green-500/10 text-green-400',
-  upcoming: 'bg-yellow-500/10 text-yellow-400',
+  ongoing: 'bg-brand/10 text-brand-accent',
+  completed: 'bg-success/10 text-success',
+  upcoming: 'bg-warning/10 text-warning',
+};
+
+const FORMAT_STYLES: Record<string, string> = {
+  TV: 'bg-blue-500/10 text-blue-400',
+  MOVIE: 'bg-purple-500/10 text-purple-400',
+  OVA: 'bg-teal-500/10 text-teal-400',
+  ONA: 'bg-orange-500/10 text-orange-400',
+  SPECIAL: 'bg-pink-500/10 text-pink-400',
+  MUSIC: 'bg-yellow-500/10 text-yellow-400',
 };
 
 export default function AnimePage() {
@@ -85,8 +97,8 @@ export default function AnimePage() {
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<AnimeFormData>({
-    resolver: zodResolver(animeSchema) as any,
+  } = useForm<AnimeFormInput, unknown, AnimeFormData>({
+    resolver: zodResolver(animeSchema),
   });
 
   const animeList = data?.anime ?? [];
@@ -157,8 +169,8 @@ export default function AnimePage() {
             closeModal();
             alert('Anime updated successfully.');
           },
-          onError: (err: any) => {
-            alert(err?.response?.data?.message || 'Failed to update anime.');
+          onError: (err: Error) => {
+            alert(apiErrorMessage(err, 'Failed to update anime.'));
           },
         }
       );
@@ -168,8 +180,8 @@ export default function AnimePage() {
           closeModal();
           alert('Anime created successfully.');
         },
-        onError: (err: any) => {
-          alert(err?.response?.data?.message || 'Failed to create anime.');
+        onError: (err: Error) => {
+          alert(apiErrorMessage(err, 'Failed to create anime.'));
         },
       });
     }
@@ -178,8 +190,8 @@ export default function AnimePage() {
   const handleDelete = (anime: Anime) => {
     if (window.confirm(`Delete "${anime.title}"? This cannot be undone.`)) {
       deleteAnime.mutate(anime.id, {
-        onError: (err: any) => {
-          alert(err?.response?.data?.message || 'Failed to delete anime.');
+        onError: (err: Error) => {
+          alert(apiErrorMessage(err, 'Failed to delete anime.'));
         },
       });
     }
@@ -187,8 +199,8 @@ export default function AnimePage() {
 
   const handleTogglePublish = (anime: Anime) => {
     togglePublish.mutate(anime.id, {
-      onError: (err: any) => {
-        alert(err?.response?.data?.message || 'Failed to toggle publish status.');
+      onError: (err: Error) => {
+        alert(apiErrorMessage(err, 'Failed to toggle publish status.'));
       },
     });
   };
@@ -216,7 +228,7 @@ export default function AnimePage() {
         </div>
         <button
           onClick={openCreateModal}
-          className="flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className="flex items-center gap-2 rounded-md bg-brand px-4 py-2 text-sm font-medium text-brand-foreground hover:bg-brand-accent"
         >
           <Plus className="h-4 w-4" />
           Add Anime
@@ -234,7 +246,7 @@ export default function AnimePage() {
               setSearch(e.target.value);
               setPage(1);
             }}
-            className="w-full rounded-md border border-input bg-secondary pl-9 pr-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="w-full rounded-md border border-input bg-secondary pl-9 pr-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
           />
         </div>
         <div className="relative">
@@ -244,7 +256,7 @@ export default function AnimePage() {
               setStatusFilter(e.target.value);
               setPage(1);
             }}
-            className="appearance-none rounded-md border border-input bg-secondary px-3 py-2 pr-8 text-sm text-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="appearance-none rounded-md border border-input bg-secondary px-3 py-2 pr-8 text-sm text-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
           >
             <option value="">All Status</option>
             <option value="ongoing">Ongoing</option>
@@ -301,10 +313,16 @@ export default function AnimePage() {
                       className="border-b border-border last:border-0"
                     >
                       <td className="py-3 pr-4 text-card-foreground">{anime.title}</td>
-                      <td className="py-3 pr-4 text-card-foreground">{anime.format ?? '—'}</td>
                       <td className="py-3 pr-4">
                         <span
-                          className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[anime.status ?? ''] ?? 'bg-gray-500/10 text-gray-400'}`}
+                          className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${FORMAT_STYLES[anime.format ?? ''] ?? 'bg-muted text-muted-foreground'}`}
+                        >
+                          {anime.format ?? '-'}
+                        </span>
+                      </td>
+                      <td className="py-3 pr-4">
+                        <span
+                          className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[anime.status ?? ''] ?? 'bg-muted text-muted-foreground'}`}
                         >
                           {anime.status ?? '—'}
                         </span>
@@ -316,8 +334,8 @@ export default function AnimePage() {
                         <span
                           className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
                             anime.isPublished
-                              ? 'bg-green-500/10 text-green-400'
-                              : 'bg-gray-500/10 text-gray-400'
+                              ? 'bg-success/10 text-success'
+                              : 'bg-muted text-muted-foreground'
                           }`}
                         >
                           {anime.isPublished ? 'Published' : 'Draft'}
@@ -341,14 +359,14 @@ export default function AnimePage() {
                             title={anime.isPublished ? 'Unpublish' : 'Publish'}
                           >
                             {anime.isPublished ? (
-                              <Eye className="h-4 w-4 text-green-400" />
+                              <Eye className="h-4 w-4 text-success" />
                             ) : (
                               <EyeOff className="h-4 w-4" />
                             )}
                           </button>
                           <button
                             onClick={() => handleDelete(anime)}
-                            className="rounded p-1.5 text-muted-foreground hover:bg-red-500/10 hover:text-red-400"
+                            className="rounded p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                             title="Delete"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -420,11 +438,11 @@ export default function AnimePage() {
                       id="title"
                       type="text"
                       placeholder="Anime title"
-                      className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                       {...register('title')}
                     />
                     {errors.title && (
-                      <p className="text-sm text-red-400">{errors.title.message}</p>
+                      <p className="text-sm text-destructive">{errors.title.message}</p>
                     )}
                   </div>
 
@@ -436,7 +454,7 @@ export default function AnimePage() {
                       id="synopsis"
                       rows={3}
                       placeholder="Brief description of the anime"
-                      className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                       {...register('synopsis')}
                     />
                   </div>
@@ -449,7 +467,7 @@ export default function AnimePage() {
                       <div className="relative">
                         <select
                           id="format"
-                          className="w-full appearance-none rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          className="w-full appearance-none rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                           {...register('format')}
                         >
                           <option value="">Select format</option>
@@ -470,7 +488,7 @@ export default function AnimePage() {
                       <div className="relative">
                         <select
                           id="status"
-                          className="w-full appearance-none rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          className="w-full appearance-none rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                           {...register('status')}
                         >
                           <option value="">Select status</option>
@@ -493,7 +511,7 @@ export default function AnimePage() {
                       <div className="relative">
                         <select
                           id="source"
-                          className="w-full appearance-none rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          className="w-full appearance-none rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                           {...register('source')}
                         >
                           <option value="">Select source</option>
@@ -514,7 +532,7 @@ export default function AnimePage() {
                       <div className="relative">
                         <select
                           id="countryOfOrigin"
-                          className="w-full appearance-none rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          className="w-full appearance-none rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                           {...register('countryOfOrigin')}
                         >
                           <option value="">Select country</option>
@@ -538,7 +556,7 @@ export default function AnimePage() {
                         id="seasonYear"
                         type="number"
                         placeholder="e.g. 2024"
-                        className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                         {...register('seasonYear')}
                       />
                     </div>
@@ -552,7 +570,7 @@ export default function AnimePage() {
                         type="number"
                         min={0}
                         placeholder="e.g. 24"
-                        className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                         {...register('totalEpisodes')}
                       />
                     </div>
@@ -568,11 +586,11 @@ export default function AnimePage() {
                         max={10}
                         step={0.1}
                         placeholder="e.g. 8.5"
-                        className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                         {...register('averageRating')}
                       />
                       {errors.averageRating && (
-                        <p className="text-sm text-red-400">{errors.averageRating.message}</p>
+                        <p className="text-sm text-destructive">{errors.averageRating.message}</p>
                       )}
                     </div>
                   </div>
@@ -584,7 +602,7 @@ export default function AnimePage() {
                     <div className="relative">
                       <select
                         id="studioId"
-                        className="w-full appearance-none rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        className="w-full appearance-none rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                         {...register('studioId')}
                       >
                         <option value="">Select studio</option>
@@ -611,7 +629,7 @@ export default function AnimePage() {
                               type="checkbox"
                               checked={selectedGenreIds.includes(genre.id)}
                               onChange={() => toggleGenreId(genre.id)}
-                              className="h-4 w-4 rounded border-input bg-secondary accent-blue-600"
+                              className="h-4 w-4 rounded border-input bg-secondary accent-brand"
                             />
                             {genre.name}
                           </label>
@@ -635,7 +653,7 @@ export default function AnimePage() {
                               type="checkbox"
                               checked={selectedTagIds.includes(tag.id)}
                               onChange={() => toggleTagId(tag.id)}
-                              className="h-4 w-4 rounded border-input bg-secondary accent-blue-600"
+                              className="h-4 w-4 rounded border-input bg-secondary accent-brand"
                             />
                             {tag.name}
                           </label>
@@ -646,6 +664,13 @@ export default function AnimePage() {
                     </div>
                   </div>
 
+                  {/* Relations (franchise chain) - only for existing entries */}
+                  {editingAnime && (
+                    <div className="space-y-2">
+                      <RelationsManager animeId={editingAnime.id} />
+                    </div>
+                  )}
+
                   <div className="space-y-2">
                     <label htmlFor="posterUrl" className="text-sm font-medium text-muted-foreground">
                       Poster URL (Vertical 2:3 image for cards)
@@ -654,7 +679,7 @@ export default function AnimePage() {
                       id="posterUrl"
                       type="text"
                       placeholder="https://example.com/poster.jpg"
-                      className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                       {...register('posterUrl')}
                     />
                   </div>
@@ -667,17 +692,16 @@ export default function AnimePage() {
                       id="bannerUrl"
                       type="text"
                       placeholder="https://youtu.be/... or https://example.com/banner.jpg"
-                      className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/25"
                       {...register('bannerUrl')}
                     />
                   </div>
                 </div>
 
                 {(createAnime.isError || updateAnime.isError) && (
-                  <p className="mt-4 text-sm text-red-400">
-                    {(createAnime.error as any)?.response?.data?.message ||
-                      (updateAnime.error as any)?.response?.data?.message ||
-                      'Something went wrong. Please try again.'}
+                  <p className="mt-4 text-sm text-destructive">
+                    {apiErrorMessage(createAnime.error ?? updateAnime.error,
+                      'Something went wrong. Please try again.')}
                   </p>
                 )}
               </div>
@@ -693,7 +717,7 @@ export default function AnimePage() {
                 <button
                   type="submit"
                   disabled={createAnime.isPending || updateAnime.isPending}
-                  className="flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                  className="flex items-center gap-2 rounded-md bg-brand px-4 py-2 text-sm font-medium text-brand-foreground hover:bg-brand-accent disabled:opacity-50"
                 >
                   {(createAnime.isPending || updateAnime.isPending) && (
                     <Loader2 className="h-4 w-4 animate-spin" />

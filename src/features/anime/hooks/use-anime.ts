@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { animeService } from '../services/anime.service';
+import type { RelationInput } from '@/types';
 
 interface AnimeFilters {
   page?: number;
@@ -17,10 +18,28 @@ interface AnimeFilters {
   isPublished?: string;
 }
 
-export function useAnimeList(filters: AnimeFilters = {}) {
+export function useAnimeList(filters: AnimeFilters = {}, enabled = true) {
   return useQuery({
     queryKey: ['anime', filters],
     queryFn: () => animeService.getAll(filters),
+    enabled,
+  });
+}
+
+export function useAnimeRelations(id: string) {
+  return useQuery({
+    queryKey: ['anime', id, 'relations'],
+    queryFn: () => animeService.getRelations(id),
+    enabled: !!id,
+  });
+}
+
+export function useSetRelations() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, relations }: { id: string; relations: RelationInput[] }) =>
+      animeService.setRelations(id, relations),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['anime'] }),
   });
 }
 
